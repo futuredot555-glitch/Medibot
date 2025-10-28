@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medibot - Medilinguals Services</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f0f8ff; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .chat-container { width: 100%; max-width: 600px; height: 70vh; border: 1px solid #ddd; border-radius: 10px; display: flex; flex-direction: column; box-shadow: 0 4px 8px rgba(0,0,0,0.1); background: white; }
+        .chat-header { background: #007bff; color: white; padding: 15px; text-align: center; border-radius: 10px 10px 0 0; }
+        .chat-messages { flex: 1; padding: 20px; overflow-y: auto; background: #fafafa; }
+        .message { margin-bottom: 15px; padding: 10px; border-radius: 5px; }
+        .user-message { background: #007bff; color: white; text-align: right; }
+        .bot-message { background: #e9ecef; color: #333; }
+        .chat-input { display: flex; padding: 15px; border-top: 1px solid #ddd; }
+        .chat-input input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin-right: 10px; }
+        .chat-input button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        .chat-input button:hover { background: #0056b3; }
+        .loading { color: #666; font-style: italic; }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h2>Medibot - Medilinguals Assistant</h2>
+            <p>Ask about Interpretation, Translation, Medilearn, Billing, etc.</p>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot-message">
+                Hello! I'm Medibot. Ask me about Medilinguals' services!
+            </div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="userInput" placeholder="e.g., What is Medilearn?" onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const services = {
+            interpretation: "Medilinguals provides certified medical interpretation in 200+ languages, 24/7, HIPAA-compliant.",
+            translation: "Accurate medical document translation with certified quality and fast delivery.",
+            localization: "Adapt medical apps and content for global markets with cultural precision.",
+            virtual: "HIPAA-trained virtual assistants for scheduling, billing, and patient support.",
+            coding: "Expert ICD-10 & CPT coding to reduce denials and maximize revenue.",
+            billing: "Full-cycle medical billing: claims, denials, reimbursements.",
+            medilearn: "60-hour Medical Interpretation Training + Certification. Online, interactive, job-ready."
+        };
+
+        function addMessage(sender, text) {
+            const div = document.createElement('div');
+            div.className = `message ${sender}-message`;
+            div.innerHTML = text;
+            document.getElementById('chatMessages').appendChild(div);
+            div.scrollIntoView();
+        }
+
+        function generateResponse(q) {
+            q = q.toLowerCase();
+            if (q.includes('interpretation')) return services.interpretation;
+            if (q.includes('translation')) return services.translation;
+            if (q.includes('localization')) return services.localpretation;
+            if (q.includes('virtual') || q.includes('assistant')) return services.virtual;
+            if (q.includes('coding')) return services.coding;
+            if (q.includes('billing')) return services.billing;
+            if (q.includes('medilearn') || q.includes('training')) return services.medilearn;
+            return "Ask about: Interpretation, Translation, Medilearn, Coding, Billing, Virtual Assistance.";
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const q = input.value.trim();
+            if (!q) return;
+            addMessage('user', q);
+            input.value = '';
+            addMessage('bot', '<i class="loading">Thinking...</i>');
+            setTimeout(() => {
+                document.querySelector('.loading')?.remove();
+                addMessage('bot', generateResponse(q));
+            }, 800);
+        }
+
+        function handleKeyPress(e) { if (e.key === 'Enter') sendMessage(); }
+    </script>
+</body>
+</html>
