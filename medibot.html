@@ -3,84 +3,270 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Medibot - Medilinguals Services</title>
+    <title>Medibot - AI Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        body { font-family: Arial, sans-serif; background: #f0f8ff; margin: 0; padding: 20px; display: flex; justify-content: center; }
-        .chat-container { width: 100%; max-width: 600px; height: 70vh; border: 1px solid #ddd; border-radius: 10px; display: flex; flex-direction: column; box-shadow: 0 4px 8px rgba(0,0,0,0.1); background: white; }
-        .chat-header { background: #007bff; color: white; padding: 15px; text-align: center; border-radius: 10px 10px 0 0; }
-        .chat-messages { flex: 1; padding: 20px; overflow-y: auto; background: #fafafa; }
-        .message { margin-bottom: 15px; padding: 10px; border-radius: 5px; }
-        .user-message { background: #007bff; color: white; text-align: right; }
-        .bot-message { background: #e9ecef; color: #333; }
-        .chat-input { display: flex; padding: 15px; border-top: 1px solid #ddd; }
-        .chat-input input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin-right: 10px; }
-        .chat-input button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
-        .chat-input button:hover { background: #0056b3; }
-        .loading { color: #666; font-style: italic; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .chat-container {
+            width: 100%;
+            max-width: 600px;
+            height: 80vh;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-header {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        .chat-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        .chat-header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        .status {
+            position: absolute;
+            bottom: 8px;
+            left: 20px;
+            font-size: 0.75rem;
+            color: #ccffcc;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+        .message {
+            display: flex;
+            margin-bottom: 20px;
+            animation: fadeIn 0.4s ease;
+        }
+        .message.user { justify-content: flex-end; }
+        .message.bot { justify-content: flex-start; }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin: 0 10px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .user .avatar { order: 2; }
+        .bot .avatar { order: 0; }
+        .bubble {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            position: relative;
+            word-wrap: break-word;
+            line-height: 1.5;
+        }
+        .user .bubble {
+            background: #007bff;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        .bot .bubble {
+            background: #e9ecef;
+            color: #333;
+            border-bottom-left-radius: 4px;
+        }
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            padding: 10px 16px;
+        }
+        .typing-indicator .dot {
+            width: 8px;
+            height: 8px;
+            background: #999;
+            border-radius: 50%;
+            margin: 0 4px;
+            animation: bounce 1.3s infinite ease-in-out;
+        }
+        .typing-indicator .dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator .dot:nth-child(2) { animation-delay: -0.16s; }
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #eee;
+        }
+        .chat-input input {
+            flex: 1;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+        }
+        .chat-input button {
+            margin-left: 10px;
+            padding: 0 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .chat-input button:hover {
+            background: #0056b3;
+            transform: translateY(-1px);
+        }
+        a { color: #007bff; text-decoration: underline; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
     </style>
 </head>
 <body>
     <div class="chat-container">
         <div class="chat-header">
-            <h2>Medibot - Medilinguals Assistant</h2>
-            <p>Ask about Interpretation, Translation, Medilearn, Billing, etc.</p>
+            <h2>Medibot</h2>
+            <p>Ask me anything — I know everything!</p>
+            <div class="status">● Online</div>
         </div>
         <div class="chat-messages" id="chatMessages">
-            <div class="message bot-message">
-                Hello! I'm Medibot. Ask me about Medilinguals' services!
+            <div class="message bot">
+                <img src="https://api.dicebear.com/7.x/bottts/svg?seed=medibot" alt="Medibot" class="avatar">
+                <div class="bubble">
+                    Hello! I'm <strong>Medibot</strong>, your AI assistant.<br>
+                    Ask me <em>anything</em> — science, history, coding, cats, or Medilinguals!<br><br>
+                    Try: <code>What is quantum physics?</code>
+                </div>
             </div>
         </div>
         <div class="chat-input">
-            <input type="text" id="userInput" placeholder="e.g., What is Medilearn?" onkeypress="handleKeyPress(event)">
+            <input type="text" id="userInput" placeholder="Type your question..." onkeypress="handleKeyPress(event)">
             <button onclick="sendMessage()">Send</button>
         </div>
     </div>
 
     <script>
-        const services = {
-            interpretation: "Medilinguals provides certified medical interpretation in 200+ languages, 24/7, HIPAA-compliant.",
-            translation: "Accurate medical document translation with certified quality and fast delivery.",
-            localization: "Adapt medical apps and content for global markets with cultural precision.",
-            virtual: "HIPAA-trained virtual assistants for scheduling, billing, and patient support.",
-            coding: "Expert ICD-10 & CPT coding to reduce denials and maximize revenue.",
-            billing: "Full-cycle medical billing: claims, denials, reimbursements.",
-            medilearn: "60-hour Medical Interpretation Training + Certification. Online, interactive, job-ready."
-        };
+        const API_KEY = "gsk_..."; // Get free key from https://console.groq.com/keys (Llama 3)
+        const API_URL = "https://api.groq.com/openai/v1/chat/completions";
 
-        function addMessage(sender, text) {
-            const div = document.createElement('div');
-            div.className = `message ${sender}-message`;
-            div.innerHTML = text;
-            document.getElementById('chatMessages').appendChild(div);
-            div.scrollIntoView();
+        function addMessage(sender, text, isTyping = false) {
+            const messages = document.getElementById('chatMessages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${sender}`;
+
+            const avatar = document.createElement('img');
+            avatar.className = 'avatar';
+            avatar.src = sender === 'user' 
+                ? 'https://api.dicebear.com/7.x/avataaars/svg?seed=user' 
+                : 'https://api.dicebear.com/7.x/bottts/svg?seed=medibot';
+            avatar.alt = sender === 'user' ? 'You' : 'Medibot';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            if (isTyping) {
+                bubble.innerHTML = '<div class="typing-indicator"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+            } else {
+                bubble.innerHTML = text;
+            }
+
+            msgDiv.appendChild(sender === 'user' ? bubble : avatar);
+            msgDiv.appendChild(sender === 'user' ? avatar : bubble);
+            messages.appendChild(msgDiv);
+            messages.scrollTop = messages.scrollHeight;
+            return bubble;
         }
 
-        function generateResponse(q) {
-            q = q.toLowerCase();
-            if (q.includes('interpretation')) return services.interpretation;
-            if (q.includes('translation')) return services.translation;
-            if (q.includes('localization')) return services.localpretation;
-            if (q.includes('virtual') || q.includes('assistant')) return services.virtual;
-            if (q.includes('coding')) return services.coding;
-            if (q.includes('billing')) return services.billing;
-            if (q.includes('medilearn') || q.includes('training')) return services.medilearn;
-            return "Ask about: Interpretation, Translation, Medilearn, Coding, Billing, Virtual Assistance.";
+        async function callAI(prompt) {
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${API_KEY}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: "llama3-8b-8192",
+                        messages: [{ role: "user", content: prompt }],
+                        temperature: 0.7,
+                        max_tokens: 500
+                    })
+                });
+                const data = await res.json();
+                return data.choices[0].message.content;
+            } catch (e) {
+                return `Error: ${e.message}. Using fallback.`;
+            }
         }
 
-        function sendMessage() {
+        function typeText(element, text, callback) {
+            let i = 0;
+            element.innerHTML = '';
+            const interval = setInterval(() => {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                } else {
+                    clearInterval(interval);
+                    if (callback) callback();
+                }
+            }, 30);
+        }
+
+        async function sendMessage() {
             const input = document.getElementById('userInput');
-            const q = input.value.trim();
-            if (!q) return;
-            addMessage('user', q);
+            const query = input.value.trim();
+            if (!query) return;
+
+            addMessage('user', query);
             input.value = '';
-            addMessage('bot', '<i class="loading">Thinking...</i>');
-            setTimeout(() => {
-                document.querySelector('.loading')?.remove();
-                addMessage('bot', generateResponse(q));
-            }, 800);
+
+            const typingBubble = addMessage('bot', '', true);
+
+            setTimeout(async () => {
+                let response = await callAI(query + " Provide sources and links if possible.");
+
+                // Add Wikipedia/Google links
+                const topic = query.split(' ').slice(0, 3).join(' ');
+                response += `<br><br><small>
+                    🔗 <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(topic)}" target="_blank">Wikipedia</a> | 
+                    <a href="https://www.google.com/search?q=${encodeURIComponent(query)}" target="_blank">Google Search</a>
+                </small>`;
+
+                typingBubble.innerHTML = '';
+                typeText(typingBubble, response);
+            }, 1000);
         }
 
-        function handleKeyPress(e) { if (e.key === 'Enter') sendMessage(); }
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        // Welcome
+        window.onload = () => {
+            setTimeout(() => {
+                addMessage('bot', `Hello! I'm <strong>Medibot</strong>.<br>Ask me anything!`, false);
+            }, 500);
+        };
     </script>
 </body>
 </html>
